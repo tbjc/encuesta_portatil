@@ -6,6 +6,7 @@ mod db;
 mod error;
 mod routes;
 mod state;
+mod static_assets;
 
 use std::net::SocketAddr;
 use std::sync::Arc;

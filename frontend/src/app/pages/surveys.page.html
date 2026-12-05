@@ -1,0 +1,94 @@
+<section aria-labelledby="surveys-title">
+  <header class="page-head">
+    <h1 id="surveys-title" #heading tabindex="-1">Encuestas</h1>
+    <p class="muted">
+      Solo se muestran las encuestas a las que tiene acceso su cuenta.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Cargando encuestas…</p>
+  } @else if (error()) {
+    <div class="notice notice-error" role="alert">
+      <p>{{ error() }}</p>
+      <button class="button" type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (surveys().length === 0) {
+    <p role="status">No hay encuestas disponibles.</p>
+  } @else {
+    <p class="muted" aria-live="polite">
+      {{ total() }} encuesta(s); página {{ pageNumber() }} de {{ pageCount() }}.
+    </p>
+
+    <ul class="survey-list" role="list">
+      @for (survey of surveys(); track survey.id) {
+        <li class="card">
+          <div class="card-head">
+            <h2>{{ survey.title }}</h2>
+            <span class="badge" [attr.data-status]="survey.status">
+              {{ statusLabel(survey.status) }}
+            </span>
+          </div>
+
+          <dl class="meta">
+            <div>
+              <dt>Creada por</dt>
+              <dd>{{ survey.created_by.display_name }}</dd>
+            </div>
+            <div>
+              <dt>Inicio (hora local)</dt>
+              <dd>{{ formatDate(survey.start_at) }}</dd>
+            </div>
+            <div>
+              <dt>Fin (hora local)</dt>
+              <dd>{{ formatDate(survey.end_at) }}</dd>
+            </div>
+            <div>
+              <dt>Versión vigente</dt>
+              <dd>{{ survey.current_version_number ?? 'Sin publicar' }}</dd>
+            </div>
+            @if (survey.has_draft) {
+              <div>
+                <dt>Borrador</dt>
+                <dd>Sí, hay cambios sin publicar</dd>
+              </div>
+            }
+          </dl>
+
+          @if (isFinished(survey)) {
+            <a
+              class="button"
+              [routerLink]="['/encuestas', survey.id, 'resultados']"
+            >
+              Ver resultados
+            </a>
+          } @else {
+            <p class="muted">Los resultados estarán disponibles al finalizar.</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <nav class="pager" aria-label="Paginación de encuestas">
+      <button
+        class="button secondary"
+        type="button"
+        (click)="previous()"
+        [disabled]="offset() === 0 || loading()"
+      >
+        Anterior
+      </button>
+      <span aria-live="polite">
+        Página {{ pageNumber() }} de {{ pageCount() }}
+      </span>
+      <button
+        class="button secondary"
+        type="button"
+        (click)="next()"
+        [disabled]="offset() + pageSize >= total() || loading()"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+</section>

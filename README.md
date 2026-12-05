@@ -5,8 +5,8 @@ Sistema de encuestas para redes locales: backend en Rust (Axum + SQLite/SQLx) qu
 ## Estado
 
 - Backend fases 1–9: autenticación con sesiones, encuestas con versionado, respondedores y asignaciones por intento, cuestionario con guardado automático y vencimiento, resultados JSON y exportación XLSX.
-- Frontend Angular: scaffold; las pantallas de la SPA aún no están implementadas.
-- Empaquetado del frontend dentro del ejecutable: pendiente (fase 11).
+- Frontend Angular: login, cambio obligatorio de contraseña, listado de encuestas y panel de resultados con descarga XLSX. Las pantallas del cuestionario para respondedores están pendientes.
+- Empaquetado del frontend dentro del ejecutable: base implementada con `rust-embed` y `scripts/build.ps1`; quedan la guía LAN y las pruebas de instalación.
 
 No es un sistema listo para producción ni para exponerse a Internet. Diseño y decisiones en [`docs/`](docs/).
 
@@ -44,10 +44,16 @@ Configuración por flags o variables de entorno:
 cd frontend
 npm ci
 npm run build
-npm test
+npx ng test --watch=false
 ```
 
-El build queda en `frontend/dist/`; todavía no se copia al ejecutable ni lo sirve el backend.
+El build queda en `frontend/dist/frontend/browser/`. Para copiarlo a `backend/webdist/` y compilar el ejecutable release:
+
+```powershell
+./scripts/build.ps1
+```
+
+`backend/webdist/README.md` se conserva para que un clon limpio pueda compilar; sin frontend copiado, la SPA responde 503.
 
 ## Pruebas
 

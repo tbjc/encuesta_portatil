@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: fases 1–3 y 5–9. Diseño en `docs/`, migraciones aplicadas, scaffold Rust/Angular compilando, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). Paneles y pantallas Angular aún no implementados.
+Estado: fases 1–9. Diseño en `docs/`, migraciones aplicadas, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). La SPA Angular incluye login, cambio obligatorio de contraseña, listado de encuestas y panel de resultados con descarga XLSX; las pantallas de cuestionario para respondedores siguen pendientes.
 La fuente de verdad del esquema es `backend/migrations/0001_init.sql`.
 
 ## Componentes
@@ -156,20 +156,24 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 
 ## Frontend Angular
 
-- Rutas por rol, guard de sesión y de rol; el servidor revalida todo.
-- Formularios con HTML semántico, `label`, `fieldset`/`legend`, errores asociados con `aria-describedby`, foco visible y gestión de foco al cambiar de vista.
-- Estado de guardado en región `aria-live="polite"` (no cada segundo).
-- Cronómetro visual solo si `hide_countdown = 0`; nunca se anuncia por lectores cada segundo. El servidor es la autoridad del tiempo.
+- Rutas implementadas: `/login`, `/encuestas`, `/encuestas/:id/resultados` y `/sin-acceso`.
+- Guard de sesión y guard de rol; el servidor revalida todo. Un respondedor es redirigido a `/sin-acceso` porque el cuestionario aún no tiene pantalla.
+- Login con cambio obligatorio de contraseña cuando `must_change_password = 1`.
+- Listado paginado con estado, fechas locales y acceso a resultados solo cuando la encuesta terminó.
+- Panel de resultados: conteos, distribución por pregunta y versión, intentos con respuestas y descarga XLSX mediante enlace autenticado.
+- Formularios con HTML semántico, `label`, errores asociados, foco visible y gestión de foco al navegar y al cargar resultados.
+- Estado de guardado y cronómetro del cuestionario: pendientes junto con las pantallas de respondedor.
 - Preferencia `hide_countdown` en el perfil del usuario (por defecto visible).
-- Lectura de preguntas con Web Speech API solo por acción manual, con controles para detenerla.
+- Lectura de preguntas con Web Speech API solo por acción manual, con controles para detenerla: pendiente.
 - Pruebas manuales con teclado + NVDA (Firefox/Chrome) documentadas en `docs/accesibilidad.md` (fase 10).
 
 ## Empaquetado
 
-- Build de Angular copiado a `backend/webdist/` (o ruta configurada en `rust-embed`).
-- El router sirve `/api/*` primero y luego assets embebidos; fallback a `index.html` solo para `GET` que no sea `/api/*` y que acepte HTML.
-- MIME por extensión, `Cache-Control: no-cache` para `index.html`, assets con hash `immutable`, ETag para el resto.
-- `scripts/build.ps1` (fase 11): `npm ci`, `ng build`, `cargo build --release`, copia de artefacto.
+- `scripts/build.ps1` ejecuta `npm ci` (opcional con `-SkipInstall`), `ng build`, copia el build a `backend/webdist/` y compila el ejecutable en modo release.
+- `backend/webdist/README.md` se conserva para que un clon sin frontend compilado pueda ejecutar `cargo build`/`cargo test`; en ese estado la SPA responde 503.
+- `rust-embed` embebe todos los assets compilados; `mime_guess` resuelve el tipo de contenido.
+- El router sirve `/api/*` primero y luego los assets embebidos; fallback a `index.html` solo para `GET` que no sea `/api/*` y que acepte HTML.
+- `Cache-Control: no-cache` para `index.html`, `immutable` para assets con hash, y `max-age=3600` para el resto. Se envía `X-Content-Type-Options: nosniff`.
 - El ejecutable es autocontenido respecto al frontend; la BD queda externa.
 
 ## Fases
@@ -182,6 +186,6 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 6. CRUD de encuestas y versionado — completado.
 7. Respondedores y asignaciones — completado.
 8. Cuestionario con guardado automático y vencimiento — completado.
-9. Resultados y exportación XLSX (backend) — completado; paneles Angular pendientes.
+9. Paneles y resultados administrativos — completado (login, listado y panel de resultados); cuestionario Angular pendiente.
 10. Accesibilidad y pruebas manuales.
-11. Build portable y documentación final.
+11. Build portable y documentación final — empaquetado base completado; guía LAN y pruebas de instalación pendientes.

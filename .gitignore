@@ -7,7 +7,8 @@
 
 # Rust
 /backend/target/
-/backend/webdist/
+/backend/webdist/*
+!/backend/webdist/README.md
 
 # Angular
 /frontend/node_modules/

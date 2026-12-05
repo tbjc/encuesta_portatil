@@ -1,0 +1,112 @@
+<section class="auth-card" aria-labelledby="auth-title">
+  @if (checking()) {
+    <p role="status">Comprobando sesión…</p>
+  } @else if (mode() === 'change') {
+    <h1 id="auth-title">Cambio de contraseña obligatorio</h1>
+    <p>
+      Por seguridad, debe definir una contraseña nueva antes de continuar.
+    </p>
+
+    <form (ngSubmit)="onChangePassword()" novalidate>
+      <div class="field">
+        <label for="current-password">Contraseña actual</label>
+        <input
+          #firstField
+          id="current-password"
+          name="current-password"
+          type="password"
+          autocomplete="current-password"
+          required
+          [ngModel]="currentPassword()"
+          (ngModelChange)="currentPassword.set($event)"
+          [attr.aria-describedby]="error() ? 'auth-error' : null"
+          [attr.aria-invalid]="error() ? 'true' : null"
+        />
+      </div>
+
+      <div class="field">
+        <label for="new-password">Contraseña nueva</label>
+        <input
+          id="new-password"
+          name="new-password"
+          type="password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+          [ngModel]="newPassword()"
+          (ngModelChange)="newPassword.set($event)"
+          aria-describedby="password-help"
+          [attr.aria-invalid]="error() ? 'true' : null"
+        />
+        <p class="hint" id="password-help">Entre 8 y 128 caracteres.</p>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Confirmar contraseña nueva</label>
+        <input
+          id="confirm-password"
+          name="confirm-password"
+          type="password"
+          autocomplete="new-password"
+          required
+          [ngModel]="confirmPassword()"
+          (ngModelChange)="confirmPassword.set($event)"
+          [attr.aria-describedby]="error() ? 'auth-error' : null"
+          [attr.aria-invalid]="error() ? 'true' : null"
+        />
+      </div>
+
+      @if (error()) {
+        <p class="error" id="auth-error" role="alert">{{ error() }}</p>
+      }
+
+      <button class="button" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Guardando…' : 'Cambiar contraseña' }}
+      </button>
+    </form>
+  } @else {
+    <h1 id="auth-title">Iniciar sesión</h1>
+
+    <form (ngSubmit)="onLogin()" novalidate>
+      <div class="field">
+        <label for="username">Usuario</label>
+        <input
+          #firstField
+          id="username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+          [attr.aria-invalid]="error() ? 'true' : null"
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          [attr.aria-describedby]="error() ? 'auth-error' : null"
+          [attr.aria-invalid]="error() ? 'true' : null"
+        />
+      </div>
+
+      @if (error()) {
+        <p class="error" id="auth-error" role="alert">{{ error() }}</p>
+      }
+
+      <button class="button" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+  }
+</section>

@@ -93,5 +93,6 @@ pub fn build_router(state: AppState) -> Router {
             get(respondents::list).post(respondents::create),
         )
         .with_state(state)
+        .fallback(crate::static_assets::serve)
         .layer(middleware::from_fn(check_origin))
 }

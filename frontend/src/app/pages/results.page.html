@@ -1,0 +1,201 @@
+<section aria-labelledby="results-title">
+  <p>
+    <a routerLink="/encuestas">← Volver a las encuestas</a>
+  </p>
+
+  @if (loading()) {
+    <p role="status">Cargando resultados…</p>
+  } @else if (error()) {
+    <div class="notice notice-error" role="alert">
+      <p>{{ error() }}</p>
+      <button class="button" type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (data(); as data) {
+    <header class="page-head">
+      <h1 id="results-title" #heading tabindex="-1">{{ data.survey.title }}</h1>
+      @if (data.survey.description) {
+        <p>{{ data.survey.description }}</p>
+      }
+      <p>
+        <span class="badge" [attr.data-status]="data.survey.status">
+          {{ statusLabel(data.survey.status) }}
+        </span>
+      </p>
+      <a class="button" [href]="downloadUrl" download>
+        Descargar reporte XLSX
+      </a>
+      <p class="hint">
+        El archivo incluye las hojas Resumen, Respuestas e Intentos.
+      </p>
+    </header>
+
+    <section class="card" aria-labelledby="summary-title">
+      <h2 id="summary-title">Resumen</h2>
+      <dl class="meta">
+        <div>
+          <dt>Inicio (hora local)</dt>
+          <dd>{{ formatDate(data.survey.start_at) }}</dd>
+        </div>
+        <div>
+          <dt>Fin (hora local)</dt>
+          <dd>{{ formatDate(data.survey.end_at) }}</dd>
+        </div>
+        <div>
+          <dt>Cierre manual</dt>
+          <dd>{{ formatDate(data.survey.closed_at) }}</dd>
+        </div>
+        <div>
+          <dt>Generado (hora local)</dt>
+          <dd>{{ formatDate(data.server_time) }}</dd>
+        </div>
+        <div>
+          <dt>Alcance</dt>
+          <dd>{{ scopeLabel() }}</dd>
+        </div>
+      </dl>
+
+      <dl class="counts">
+        <div>
+          <dt>Intentos</dt>
+          <dd>{{ data.counts.total }}</dd>
+        </div>
+        <div>
+          <dt>Completados</dt>
+          <dd>{{ data.counts.completed }}</dd>
+        </div>
+        <div>
+          <dt>Vencidos con respuestas</dt>
+          <dd>{{ data.counts.expired }}</dd>
+        </div>
+        <div>
+          <dt>Sin responder</dt>
+          <dd>{{ data.counts.unanswered }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="distribution-title">
+      <h2 id="distribution-title">Distribución por pregunta</h2>
+
+      @for (version of data.versions; track version.id) {
+        <article class="card">
+          <h3>Versión {{ version.version_number }}</h3>
+          @if (version.questions.length === 0) {
+            <p class="muted">Esta versión no tiene preguntas.</p>
+          }
+
+          @for (question of version.questions; track question.id) {
+            <section
+              class="question"
+              [attr.aria-labelledby]="'q-' + version.id + '-' + question.id"
+            >
+              <h4 [id]="'q-' + version.id + '-' + question.id">
+                {{ question.prompt }}
+              </h4>
+              @if (question.help_text) {
+                <p class="hint">{{ question.help_text }}</p>
+              }
+              <p class="muted">
+                {{ question.answered }} intento(s) con respuesta.
+              </p>
+
+              @if (isChoice(question)) {
+                <div class="table-wrap">
+                  <table>
+                    <caption>
+                      Distribución de respuestas de «{{ question.prompt }}»
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Opción</th>
+                        <th scope="col">Respuestas</th>
+                        <th scope="col">% de quienes respondieron</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (option of question.options; track option.id) {
+                        <tr>
+                          <th scope="row">{{ option.label }}</th>
+                          <td>{{ option.count }}</td>
+                          <td>{{ percentage(option.count, question.answered) }}%</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p>
+                  Pregunta de texto:
+                  <strong>{{ question.answered }}</strong> respuesta(s) guardada(s).
+                </p>
+              }
+            </section>
+          }
+        </article>
+      } @empty {
+        <p class="muted">No hay versiones publicadas para esta encuesta.</p>
+      }
+    </section>
+
+    <section aria-labelledby="attempts-title">
+      <h2 id="attempts-title">Intentos</h2>
+
+      @for (attempt of data.attempts; track attempt.id) {
+        <details class="card attempt">
+          <summary>
+            Intento {{ attempt.attempt_number }} ·
+            {{ attempt.respondent.display_name }} ·
+            {{ reportStatusLabel(attempt.report_status) }}
+          </summary>
+
+          <dl class="meta">
+            <div>
+              <dt>Usuario</dt>
+              <dd>{{ attempt.respondent.username }}</dd>
+            </div>
+            <div>
+              <dt>Asignado por</dt>
+              <dd>{{ attempt.assigned_by.display_name }}</dd>
+            </div>
+            <div>
+              <dt>Versión</dt>
+              <dd>{{ attempt.version_number }}</dd>
+            </div>
+            <div>
+              <dt>Asignado (hora local)</dt>
+              <dd>{{ formatDate(attempt.assigned_at) }}</dd>
+            </div>
+            <div>
+              <dt>Iniciado (hora local)</dt>
+              <dd>{{ formatDate(attempt.started_at) }}</dd>
+            </div>
+            <div>
+              <dt>Enviado (hora local)</dt>
+              <dd>{{ formatDate(attempt.submitted_at) }}</dd>
+            </div>
+            <div>
+              <dt>Vencido (hora local)</dt>
+              <dd>{{ formatDate(attempt.expired_at) }}</dd>
+            </div>
+          </dl>
+
+          <h4>Respuestas</h4>
+          @if (questionsOf(attempt).length === 0) {
+            <p class="muted">Esta versión no tiene preguntas.</p>
+          } @else {
+            <dl class="answers">
+              @for (question of questionsOf(attempt); track question.id) {
+                <div>
+                  <dt>{{ question.prompt }}</dt>
+                  <dd>{{ answerTextFor(attempt, question) }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </details>
+      } @empty {
+        <p class="muted">No hubo intentos en el ámbito consultado.</p>
+      }
+    </section>
+  }
+</section>
