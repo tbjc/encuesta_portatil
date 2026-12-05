@@ -1,0 +1,19 @@
+# Datos locales y secretos
+/data/
+*.db
+*.db-shm
+*.db-wal
+.env
+
+# Rust
+/backend/target/
+/backend/webdist/
+
+# Angular
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.angular/
+
+# Sistema
+Thumbs.db
+.DS_Store
