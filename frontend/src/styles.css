@@ -465,6 +465,21 @@ thead th {
   cursor: pointer;
 }
 
+.respondent-create {
+  margin: 1rem 0;
+}
+
+.respondent-create summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.respondent-create form {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
 .answers {
   display: grid;
   gap: 0.75rem;

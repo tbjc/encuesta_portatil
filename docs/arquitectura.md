@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: fases 1–9. Diseño en `docs/`, migraciones aplicadas, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). La SPA Angular incluye login, cambio obligatorio de contraseña, listado y panel de resultados para administrador/registrador, y listado de asignaciones con cuestionario, autoguardado y envío para respondedores. Incluye creación y edición de encuestas, publicación/cierre y asignación de respondedores desde la SPA. Falta la UI para registrar respondedores nuevos.
+Estado: fases 1–9. Diseño en `docs/`, migraciones aplicadas, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). La SPA Angular incluye login, cambio obligatorio de contraseña, listado y panel de resultados para administrador/registrador, y listado de asignaciones con cuestionario, autoguardado y envío para respondedores. Incluye creación y edición de encuestas, publicación/cierre, asignación de respondedores y registro de respondedores nuevos desde la SPA.
 La fuente de verdad del esquema es `backend/migrations/0001_init.sql`.
 
 ## Componentes
@@ -163,6 +163,7 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 - Panel de resultados: conteos, distribución por pregunta y versión, intentos con respuestas y descarga XLSX mediante enlace autenticado.
 - Formulario de encuesta: creación y edición con preguntas de opción única, opción múltiple, texto corto y texto largo; guarda borradores, publica la versión inmutable y cierra la encuesta con confirmación en línea. Las fechas se capturan en hora local y se envían en UTC.
 - Asignaciones: búsqueda de respondedores activos, selección múltiple y creación de un intento nuevo por respondedor; tabla de intentos de la encuesta. El backend limita al registrador a las asignaciones que él creó.
+- Registro de respondedores: formulario en el panel de asignación que crea la cuenta con rol `respondent`, contraseña inicial y cambio obligatorio; el nuevo respondedor queda marcado para asignar.
 - Respondedor: listado paginado de sus asignaciones con estado del intento y cuestionario de la versión asignada.
 - Cuestionario: opción única, opción múltiple, texto corto y texto largo; guardado automático con debounce de 700 ms y volcado al salir del campo; escrituras encoladas por pregunta para que el último cambio gane.
 - Estado de guardado por pregunta (`Cambios sin guardar`, `Guardando`, `Guardado`, error) en región `aria-live="polite"`; los cambios locales no se muestran como confirmados.
@@ -191,6 +192,6 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 6. CRUD de encuestas y versionado — completado.
 7. Respondedores y asignaciones — completado.
 8. Cuestionario con guardado automático y vencimiento — completado.
-9. Paneles y resultados administrativos — completado; incluye cuestionario Angular para respondedores, formulario de encuestas y asignación de respondedores. Falta la UI para registrar respondedores nuevos y la edición avanzada de usuarios.
+9. Paneles y resultados administrativos — completado; incluye cuestionario Angular para respondedores, formulario de encuestas, asignación de respondedores y registro de respondedores nuevos. Falta la edición avanzada de usuarios (altas de personal y activación/desactivación).
 10. Accesibilidad y pruebas manuales.
 11. Build portable y documentación final — empaquetado base completado; guía LAN y pruebas de instalación pendientes.

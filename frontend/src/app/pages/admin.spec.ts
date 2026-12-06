@@ -132,6 +132,19 @@ describe('SurveyFormPage', () => {
 describe('AssignPage', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  function configure(): void {
+    TestBed.configureTestingModule({
+      imports: [AssignPage],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
+        },
+      ],
+    });
+  }
+
   it('creates assignments only for the selected respondents', async () => {
     const person: PersonRef = { id: 5, username: 'ana', display_name: 'Ana' };
     const calls: RecordedCall[] = [];
@@ -152,16 +165,8 @@ describe('AssignPage', () => {
       }),
     );
 
-    await TestBed.configureTestingModule({
-      imports: [AssignPage],
-      providers: [
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
-        },
-      ],
-    }).compileComponents();
+    configure();
+    await TestBed.compileComponents();
 
     const fixture = TestBed.createComponent(AssignPage);
     const page = fixture.componentInstance;
@@ -175,5 +180,63 @@ describe('AssignPage', () => {
     expect(post?.init.method).toBe('POST');
     expect(JSON.parse(String(post?.init.body))).toEqual({ respondent_ids: [5] });
     expect(page.selectedCount()).toBe(0);
+  });
+
+  it('registers a new respondent and marks it for assignment', async () => {
+    const calls: RecordedCall[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init: RequestInit = {}) => {
+        calls.push({ url, init });
+        if (url === '/api/respondents' && init.method === 'POST') {
+          return Promise.resolve(
+            jsonResponse(
+              {
+                id: 9,
+                username: 'nuevo',
+                display_name: 'Nuevo respondedor',
+                must_change_password: true,
+              },
+              201,
+            ),
+          );
+        }
+        if (url.startsWith('/api/surveys/7')) {
+          return Promise.resolve(jsonResponse(surveyDetail()));
+        }
+        if (url.startsWith('/api/respondents')) {
+          return Promise.resolve(
+            jsonResponse([
+              { id: 9, username: 'nuevo', display_name: 'Nuevo respondedor' },
+            ]),
+          );
+        }
+        return Promise.resolve(jsonResponse([]));
+      }),
+    );
+
+    configure();
+    await TestBed.compileComponents();
+
+    const fixture = TestBed.createComponent(AssignPage);
+    const page = fixture.componentInstance;
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(page.loading()).toBe(false));
+
+    page.newUsername = 'nuevo';
+    page.newDisplayName = 'Nuevo respondedor';
+    page.newPassword = 'secreto123';
+    await page.createRespondent();
+
+    const post = calls.find((call) => call.url === '/api/respondents');
+    expect(post?.init.method).toBe('POST');
+    expect(JSON.parse(String(post?.init.body))).toEqual({
+      username: 'nuevo',
+      display_name: 'Nuevo respondedor',
+      password: 'secreto123',
+    });
+    expect(page.isSelected(9)).toBe(true);
+    expect(page.newUsername).toBe('');
+    expect(page.respondentNotice()).toContain('nuevo');
   });
 });

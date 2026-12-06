@@ -74,6 +74,74 @@
           </p>
         </div>
 
+        <details class="respondent-create">
+          <summary>Registrar respondedor nuevo</summary>
+          <form novalidate (ngSubmit)="createRespondent()">
+            @if (respondentError()) {
+              <div class="notice notice-error" role="alert">
+                <p>{{ respondentError() }}</p>
+              </div>
+            }
+            @if (respondentNotice()) {
+              <div class="notice" role="status">
+                <p>{{ respondentNotice() }}</p>
+              </div>
+            }
+
+            <div class="field">
+              <label for="new-username">Usuario</label>
+              <input
+                id="new-username"
+                name="newUsername"
+                type="text"
+                autocomplete="off"
+                aria-describedby="new-username-hint"
+                [(ngModel)]="newUsername"
+                [disabled]="creatingRespondent()"
+              />
+              <p class="hint" id="new-username-hint">
+                De 3 a 64 caracteres: letras, números, punto, guion y guion bajo.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="new-display-name">Nombre visible</label>
+              <input
+                id="new-display-name"
+                name="newDisplayName"
+                type="text"
+                autocomplete="off"
+                aria-describedby="new-display-name-hint"
+                [(ngModel)]="newDisplayName"
+                [disabled]="creatingRespondent()"
+              />
+              <p class="hint" id="new-display-name-hint">
+                Nombre que verá el respondedor y el personal.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="new-password">Contraseña inicial</label>
+              <input
+                id="new-password"
+                name="newPassword"
+                type="password"
+                autocomplete="new-password"
+                aria-describedby="new-password-hint"
+                [(ngModel)]="newPassword"
+                [disabled]="creatingRespondent()"
+              />
+              <p class="hint" id="new-password-hint">
+                Mínimo 8 caracteres. El respondedor deberá cambiarla al iniciar sesión.
+              </p>
+            </div>
+
+            <button class="button" type="submit" [disabled]="creatingRespondent()">
+              {{ creatingRespondent() ? 'Creando…' : 'Crear respondedor' }}
+            </button>
+          </form>
+        </details>
+
         @if (filteredRespondents().length === 0) {
           <p role="status">No hay respondedores que coincidan.</p>
         } @else {

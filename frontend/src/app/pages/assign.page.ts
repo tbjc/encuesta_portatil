@@ -17,7 +17,12 @@ import {
   isSurveyAssignable,
   statusLabel,
 } from '../core/format';
-import type { AssignmentDto, PersonRef, SurveyDetail } from '../core/models';
+import type {
+  AssignmentDto,
+  CreatedRespondent,
+  PersonRef,
+  SurveyDetail,
+} from '../core/models';
 
 @Component({
   selector: 'app-assign',
@@ -40,6 +45,13 @@ export class AssignPage implements OnInit {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
+  readonly creatingRespondent = signal(false);
+  readonly respondentError = signal<string | null>(null);
+  readonly respondentNotice = signal<string | null>(null);
+
+  newUsername = '';
+  newDisplayName = '';
+  newPassword = '';
 
   readonly filteredRespondents = computed(() => {
     const term = this.filter().trim().toLowerCase();
@@ -105,17 +117,57 @@ export class AssignPage implements OnInit {
     }
   }
 
+  async createRespondent(): Promise<void> {
+    if (this.creatingRespondent()) {
+      return;
+    }
+    this.respondentError.set(null);
+    this.respondentNotice.set(null);
+
+    const username = this.newUsername.trim();
+    const displayName = this.newDisplayName.trim();
+    if (!username || !displayName || !this.newPassword) {
+      this.respondentError.set('Complete usuario, nombre visible y contraseña.');
+      return;
+    }
+
+    this.creatingRespondent.set(true);
+    try {
+      const created = await api<CreatedRespondent>('/respondents', {
+        method: 'POST',
+        body: JSON.stringify({
+          username,
+          display_name: displayName,
+          password: this.newPassword,
+        }),
+      });
+      this.newUsername = '';
+      this.newDisplayName = '';
+      this.newPassword = '';
+      await this.loadRespondents();
+      this.selected.update((current) => [...current, created.id]);
+      this.respondentNotice.set(
+        `Respondedor ${created.username} creado y marcado. Deberá cambiar la contraseña al iniciar sesión.`,
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await this.router.navigate(['/login']);
+        return;
+      }
+      this.respondentError.set(
+        error instanceof ApiError ? error.message : 'No se pudo crear el respondedor.',
+      );
+    } finally {
+      this.creatingRespondent.set(false);
+    }
+  }
+
   private async load(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
     try {
-      // shortcut: primeras 200 filas; añadir búsqueda/paginación cuando el volumen lo supere.
-      const [survey, respondents] = await Promise.all([
-        api<SurveyDetail>(`/surveys/${this.surveyId}`),
-        apiPage<PersonRef>('/respondents?limit=200&offset=0'),
-      ]);
-      this.survey.set(survey);
-      this.respondents.set(respondents.items);
+      this.survey.set(await api<SurveyDetail>(`/surveys/${this.surveyId}`));
+      await this.loadRespondents();
       await this.loadAssignments();
       this.focusHeading();
     } catch (error) {
@@ -123,6 +175,12 @@ export class AssignPage implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  // shortcut: primeras 200 filas; añadir búsqueda/paginación cuando el volumen lo supere.
+  private async loadRespondents(): Promise<void> {
+    const page = await apiPage<PersonRef>('/respondents?limit=200&offset=0');
+    this.respondents.set(page.items);
   }
 
   private async loadAssignments(): Promise<void> {
