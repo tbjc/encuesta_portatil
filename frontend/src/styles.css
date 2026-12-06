@@ -149,13 +149,22 @@ label {
   font-weight: 600;
 }
 
-input {
+input:not([type="checkbox"]):not([type="radio"]),
+textarea {
   padding: 0.5rem;
   color: inherit;
   font: inherit;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.25rem;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
 }
 
 input[aria-invalid="true"] {
@@ -249,6 +258,22 @@ input[aria-invalid="true"] {
   background: #e6f0fb;
 }
 
+.badge[data-status="pending"] {
+  background: #fff7e6;
+}
+
+.badge[data-status="in_progress"] {
+  background: #e6f0fb;
+}
+
+.badge[data-status="completed"] {
+  background: #e8f5e9;
+}
+
+.badge[data-status="expired"] {
+  background: #fdecea;
+}
+
 .badge[data-status="closed"] {
   background: #e8f5e9;
 }
@@ -306,6 +331,94 @@ input[aria-invalid="true"] {
   margin: 1.25rem 0;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
+}
+
+fieldset.card {
+  min-inline-size: 0;
+  border-top: 1px solid var(--border);
+}
+
+.question legend {
+  padding: 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.required {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.countdown {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  background: #eef4fb;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
+
+.countdown strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.options {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+
+.option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.2rem 0;
+  font-weight: 400;
+}
+
+.option input {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.text-input {
+  width: 100%;
+}
+
+textarea.text-input {
+  resize: vertical;
+}
+
+.save-state {
+  min-height: 1.25rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.read-answer {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  white-space: pre-wrap;
+  background: #f5f7f9;
+  border-left: 3px solid var(--border);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
 }
 
 .table-wrap {

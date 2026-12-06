@@ -15,7 +15,7 @@ import {
 import { filter } from 'rxjs';
 
 import { AuthService } from './core/auth.service';
-import { roleLabel } from './core/guards';
+import { homePath, isStaff, roleLabel } from './core/guards';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +25,8 @@ import { roleLabel } from './core/guards';
 export class App {
   readonly auth = inject(AuthService);
   readonly roleLabel = roleLabel;
+  readonly homePath = homePath;
+  readonly isStaff = isStaff;
 
   private readonly router = inject(Router);
   private readonly main = viewChild<ElementRef<HTMLElement>>('contenido');

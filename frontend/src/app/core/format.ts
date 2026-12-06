@@ -13,6 +13,21 @@ export function statusLabel(status: string): string {
   }
 }
 
+export function assignmentStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending':
+      return 'Pendiente';
+    case 'in_progress':
+      return 'En progreso';
+    case 'completed':
+      return 'Completada';
+    case 'expired':
+      return 'Vencida';
+    default:
+      return status;
+  }
+}
+
 export function reportStatusLabel(status: string): string {
   switch (status) {
     case 'completed':
@@ -51,6 +66,17 @@ export function formatDate(value: string | null | undefined): string {
 
 export function percentage(count: number, total: number): number {
   return total === 0 ? 0 : Math.round((count / total) * 100);
+}
+
+export function formatDuration(milliseconds: number): string {
+  const total = Math.max(0, Math.floor(milliseconds / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const pad = (value: number) => value.toString().padStart(2, '0');
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${pad(minutes)}:${pad(seconds)}`;
 }
 
 export function answerText(

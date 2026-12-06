@@ -2,10 +2,14 @@
 
 @if (auth.user(); as user) {
   <header class="topbar">
-    <a class="brand" routerLink="/encuestas">Encuesta portátil</a>
+    <a class="brand" [routerLink]="homePath(user)">Encuesta portátil</a>
 
     <nav aria-label="Navegación principal">
-      <a routerLink="/encuestas" routerLinkActive="active">Encuestas</a>
+      @if (isStaff(user)) {
+        <a routerLink="/encuestas" routerLinkActive="active">Encuestas</a>
+      } @else {
+        <a routerLink="/mis-encuestas" routerLinkActive="active">Mis encuestas</a>
+      }
     </nav>
 
     <div class="session">

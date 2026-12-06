@@ -5,7 +5,7 @@ Sistema de encuestas para redes locales: backend en Rust (Axum + SQLite/SQLx) qu
 ## Estado
 
 - Backend fases 1–9: autenticación con sesiones, encuestas con versionado, respondedores y asignaciones por intento, cuestionario con guardado automático y vencimiento, resultados JSON y exportación XLSX.
-- Frontend Angular: login, cambio obligatorio de contraseña, listado de encuestas y panel de resultados con descarga XLSX. Las pantallas del cuestionario para respondedores están pendientes.
+- Frontend Angular: login, cambio obligatorio de contraseña, listado y panel de resultados para administrador/registrador, y listado de asignaciones con cuestionario, autoguardado, cronómetro opcional y envío para respondedores. Falta la UI de creación de encuestas y de asignaciones.
 - Empaquetado del frontend dentro del ejecutable: base implementada con `rust-embed` y `scripts/build.ps1`; quedan la guía LAN y las pruebas de instalación.
 
 No es un sistema listo para producción ni para exponerse a Internet. Diseño y decisiones en [`docs/`](docs/).

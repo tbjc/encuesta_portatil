@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: fases 1–9. Diseño en `docs/`, migraciones aplicadas, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). La SPA Angular incluye login, cambio obligatorio de contraseña, listado de encuestas y panel de resultados con descarga XLSX; las pantallas de cuestionario para respondedores siguen pendientes.
+Estado: fases 1–9. Diseño en `docs/`, migraciones aplicadas, autenticación con sesiones operativa (`/api/auth/*`, `create-admin`), CRUD de encuestas con versionado inmutable (`/api/surveys/*`), respondedores con asignaciones por intento (`/api/respondents`, `/api/assignments`), cuestionario con guardado automático y vencimiento (`/api/my/assignments`), resultados JSON y exportación XLSX (`/api/surveys/:id/results`, `/api/surveys/:id/report.xlsx`). La SPA Angular incluye login, cambio obligatorio de contraseña, listado y panel de resultados para administrador/registrador, y listado de asignaciones con cuestionario, autoguardado y envío para respondedores. Falta la UI de creación de encuestas y de asignaciones para administrador/registrador.
 La fuente de verdad del esquema es `backend/migrations/0001_init.sql`.
 
 ## Componentes
@@ -156,14 +156,17 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 
 ## Frontend Angular
 
-- Rutas implementadas: `/login`, `/encuestas`, `/encuestas/:id/resultados` y `/sin-acceso`.
-- Guard de sesión y guard de rol; el servidor revalida todo. Un respondedor es redirigido a `/sin-acceso` porque el cuestionario aún no tiene pantalla.
+- Rutas implementadas: `/login`, `/encuestas`, `/encuestas/:id/resultados`, `/mis-encuestas`, `/mis-encuestas/:id` y `/sin-acceso`.
+- Guards de sesión y de rol; el servidor revalida todo. Cada rol es enviado a su panel: administrador/registrador a `/encuestas` y respondedor a `/mis-encuestas`.
 - Login con cambio obligatorio de contraseña cuando `must_change_password = 1`.
-- Listado paginado con estado, fechas locales y acceso a resultados solo cuando la encuesta terminó.
+- Listado de encuestas paginado con estado, fechas locales y acceso a resultados solo cuando la encuesta terminó.
 - Panel de resultados: conteos, distribución por pregunta y versión, intentos con respuestas y descarga XLSX mediante enlace autenticado.
-- Formularios con HTML semántico, `label`, errores asociados, foco visible y gestión de foco al navegar y al cargar resultados.
-- Estado de guardado y cronómetro del cuestionario: pendientes junto con las pantallas de respondedor.
-- Preferencia `hide_countdown` en el perfil del usuario (por defecto visible).
+- Respondedor: listado paginado de sus asignaciones con estado del intento y cuestionario de la versión asignada.
+- Cuestionario: opción única, opción múltiple, texto corto y texto largo; guardado automático con debounce de 700 ms y volcado al salir del campo; escrituras encoladas por pregunta para que el último cambio gane.
+- Estado de guardado por pregunta (`Cambios sin guardar`, `Guardando`, `Guardado`, error) en región `aria-live="polite"`; los cambios locales no se muestran como confirmados.
+- Cronómetro visual calculado con la hora del servidor y `end_at`, oculto con `aria-hidden` para no anunciar cada segundo; se respeta `hide_countdown`. La fecha de cierre se anuncia una sola vez y el backend sigue siendo la autoridad.
+- Envío con confirmación en línea; error 409 por vencimiento o envío previo cambia la vista a solo lectura y conserva lo guardado.
+- Formularios con HTML semántico, `fieldset`/`legend`, errores asociados, foco visible y gestión de foco al navegar y al cargar vistas.
 - Lectura de preguntas con Web Speech API solo por acción manual, con controles para detenerla: pendiente.
 - Pruebas manuales con teclado + NVDA (Firefox/Chrome) documentadas en `docs/accesibilidad.md` (fase 10).
 
@@ -186,6 +189,6 @@ Precedencia: flag de CLI > variable de entorno > valor por defecto.
 6. CRUD de encuestas y versionado — completado.
 7. Respondedores y asignaciones — completado.
 8. Cuestionario con guardado automático y vencimiento — completado.
-9. Paneles y resultados administrativos — completado (login, listado y panel de resultados); cuestionario Angular pendiente.
+9. Paneles y resultados administrativos — completado; incluye cuestionario Angular para respondedores. Falta la UI de creación de encuestas y asignaciones.
 10. Accesibilidad y pruebas manuales.
 11. Build portable y documentación final — empaquetado base completado; guía LAN y pruebas de instalación pendientes.

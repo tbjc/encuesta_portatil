@@ -1,0 +1,97 @@
+<section aria-labelledby="my-assignments-title">
+  <header class="page-head">
+    <h1 id="my-assignments-title" #heading tabindex="-1">Mis encuestas</h1>
+    <p class="muted">
+      Encuestas que le fueron asignadas. Cada intento se guarda por separado.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Cargando asignaciones…</p>
+  } @else if (error()) {
+    <div class="notice notice-error" role="alert">
+      <p>{{ error() }}</p>
+      <button class="button" type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (assignments().length === 0) {
+    <p role="status">No tiene encuestas asignadas por el momento.</p>
+  } @else {
+    <p class="muted" aria-live="polite">
+      {{ total() }} asignación(es); página {{ pageNumber() }} de {{ pageCount() }}.
+    </p>
+
+    <ul class="survey-list" role="list">
+      @for (assignment of assignments(); track assignment.id) {
+        <li class="card">
+          <div class="card-head">
+            <h2>{{ assignment.survey.title }}</h2>
+            <span class="badge" [attr.data-status]="assignment.status">
+              {{ statusLabel(assignment.status) }}
+            </span>
+          </div>
+
+          @if (assignment.survey.description) {
+            <p>{{ assignment.survey.description }}</p>
+          }
+
+          <dl class="meta">
+            <div>
+              <dt>Intento</dt>
+              <dd>{{ assignment.attempt_number }}</dd>
+            </div>
+            <div>
+              <dt>Inicio (hora local)</dt>
+              <dd>{{ formatDate(assignment.survey.start_at) }}</dd>
+            </div>
+            <div>
+              <dt>Fin (hora local)</dt>
+              <dd>{{ formatDate(assignment.survey.end_at) }}</dd>
+            </div>
+            <div>
+              <dt>Asignada (hora local)</dt>
+              <dd>{{ formatDate(assignment.assigned_at) }}</dd>
+            </div>
+          </dl>
+
+          @if (assignment.can_answer) {
+            <a class="button" [routerLink]="['/mis-encuestas', assignment.id]">
+              {{ assignment.started_at ? 'Continuar' : 'Responder' }}
+            </a>
+          } @else {
+            <a
+              class="button secondary"
+              [routerLink]="['/mis-encuestas', assignment.id]"
+            >
+              Ver respuestas
+            </a>
+            @if (assignment.status === 'expired') {
+              <p class="hint">El plazo terminó; sus respuestas guardadas se conservan.</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+
+    <nav class="pager" aria-label="Paginación de asignaciones">
+      <button
+        class="button secondary"
+        type="button"
+        (click)="previous()"
+        [disabled]="offset() === 0 || loading()"
+      >
+        Anterior
+      </button>
+      <span aria-live="polite">
+        Página {{ pageNumber() }} de {{ pageCount() }}
+      </span>
+      <button
+        class="button secondary"
+        type="button"
+        (click)="next()"
+        [disabled]="offset() + pageSize >= total() || loading()"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+</section>

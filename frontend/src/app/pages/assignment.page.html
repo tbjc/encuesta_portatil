@@ -1,0 +1,171 @@
+<section aria-labelledby="assignment-title">
+  <p>
+    <a routerLink="/mis-encuestas">← Volver a mis encuestas</a>
+  </p>
+
+  @if (loading()) {
+    <p role="status">Cargando encuesta…</p>
+  } @else if (error()) {
+    <div class="notice notice-error" role="alert">
+      <p>{{ error() }}</p>
+      <button class="button" type="button" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (data(); as data) {
+    <header class="page-head">
+      <h1 id="assignment-title" #heading tabindex="-1">{{ data.survey.title }}</h1>
+      @if (data.survey.description) {
+        <p>{{ data.survey.description }}</p>
+      }
+      <p class="badges">
+        <span class="badge" [attr.data-status]="data.survey.status">
+          {{ surveyStatusLabel(data.survey.status) }}
+        </span>
+        <span class="badge" [attr.data-status]="data.status">
+          {{ statusLabel(data.status) }}
+        </span>
+      </p>
+
+      <dl class="meta">
+        <div>
+          <dt>Intento</dt>
+          <dd>{{ data.attempt_number }}</dd>
+        </div>
+        <div>
+          <dt>Versión</dt>
+          <dd>{{ data.version_number }}</dd>
+        </div>
+        <div>
+          <dt>Inicio (hora local)</dt>
+          <dd>{{ formatDate(data.survey.start_at) }}</dd>
+        </div>
+        <div>
+          <dt>Fin (hora local)</dt>
+          <dd>{{ formatDate(data.survey.end_at) }}</dd>
+        </div>
+      </dl>
+
+      @if (editable() && showCountdown()) {
+        <p class="countdown" aria-hidden="true">
+          <span>Tiempo restante</span>
+          <strong>{{ remainingLabel() }}</strong>
+        </p>
+      }
+      <p class="hint">
+        La encuesta cierra el {{ formatDate(data.survey.end_at) }}. El servidor
+        decide si una respuesta llega a tiempo.
+      </p>
+    </header>
+
+    @if (notice()) {
+      <div class="notice" role="status">
+        <p>{{ notice() }}</p>
+      </div>
+    }
+
+    @if (readOnlyMessage(); as message) {
+      <div class="notice" role="status">
+        <p>{{ message }}</p>
+      </div>
+    }
+
+    <form (submit)="onSubmit($event)" novalidate>
+      @for (question of data.questions; track question.id) {
+        <fieldset class="card question" [attr.aria-describedby]="describedBy(question)">
+          <legend>
+            {{ question.prompt }}
+            @if (question.is_required) {
+              <span class="required">(obligatoria)</span>
+            }
+          </legend>
+
+          @if (question.help_text) {
+            <p class="hint" [id]="'help-' + question.id">{{ question.help_text }}</p>
+          }
+
+          @if (editable()) {
+            @if (question.kind === 'single_choice' || question.kind === 'multiple_choice') {
+              <div class="options">
+                @for (option of question.options; track option.id) {
+                  <label class="option">
+                    <input
+                      [type]="question.kind === 'single_choice' ? 'radio' : 'checkbox'"
+                      [name]="'q-' + question.id"
+                      [value]="option.id"
+                      [checked]="isSelected(question, option.id)"
+                      (change)="onOptionChange(question, option.id, $any($event.target).checked)"
+                    />
+                    <span>{{ option.label }}</span>
+                  </label>
+                }
+              </div>
+            } @else {
+              @if (question.kind === 'short_text') {
+                <input
+                  class="text-input"
+                  [id]="'q-' + question.id"
+                  type="text"
+                  [attr.aria-label]="'Su respuesta: ' + question.prompt"
+                  [value]="answerOf(question).value_text"
+                  [attr.maxlength]="maxLength(question)"
+                  (input)="onTextChange(question, $any($event.target).value)"
+                  (blur)="onTextBlur(question)"
+                />
+              } @else {
+                <textarea
+                  class="text-input"
+                  [id]="'q-' + question.id"
+                  rows="6"
+                  [attr.aria-label]="'Su respuesta: ' + question.prompt"
+                  [value]="answerOf(question).value_text"
+                  [attr.maxlength]="maxLength(question)"
+                  (input)="onTextChange(question, $any($event.target).value)"
+                  (blur)="onTextBlur(question)"
+                ></textarea>
+              }
+            }
+          } @else {
+            <p class="read-answer">{{ readAnswer(question) }}</p>
+          }
+
+          <p class="save-state" [id]="'save-' + question.id" aria-live="polite">
+            {{ saveStateLabel(question.id) }}
+          </p>
+        </fieldset>
+      } @empty {
+        <p class="muted">Esta encuesta no tiene preguntas publicadas.</p>
+      }
+
+      @if (editable()) {
+        @if (submitError()) {
+          <p class="error" role="alert">{{ submitError() }}</p>
+        }
+
+        @if (confirmingSubmit()) {
+          <div class="notice">
+            <p>¿Enviar sus respuestas? Una vez enviadas no podrá modificarlas.</p>
+            <div class="actions">
+              <button class="button" type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Enviando…' : 'Sí, enviar respuestas' }}
+              </button>
+              <button
+                class="button secondary"
+                type="button"
+                [disabled]="submitting()"
+                (click)="confirmingSubmit.set(false)"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="actions">
+            <button class="button" type="submit" [disabled]="submitting()">
+              Enviar respuestas
+            </button>
+            <p class="hint">Sus respuestas se guardan automáticamente al contestarlas.</p>
+          </div>
+        }
+      }
+    </form>
+  }
+</section>

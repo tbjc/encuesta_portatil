@@ -108,3 +108,67 @@ export interface ResultsResponse {
   versions: VersionResults[];
   attempts: AttemptResult[];
 }
+
+export interface MyAssignmentSummary {
+  id: number;
+  survey: SurveyMeta;
+  attempt_number: number;
+  status: string;
+  can_answer: boolean;
+  assigned_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  expired_at: string | null;
+}
+
+export interface MyOption {
+  id: number;
+  position: number;
+  label: string;
+}
+
+export interface MyAnswer {
+  value_text: string | null;
+  option_ids: number[];
+  saved_at: string;
+}
+
+export interface MyQuestion {
+  id: number;
+  position: number;
+  kind: 'single_choice' | 'multiple_choice' | 'short_text' | 'long_text' | string;
+  prompt: string;
+  help_text: string | null;
+  is_required: boolean;
+  options: MyOption[];
+  answer: MyAnswer | null;
+}
+
+export interface MyAssignmentDetail {
+  id: number;
+  survey: SurveyMeta;
+  survey_version_id: number;
+  version_number: number;
+  attempt_number: number;
+  status: string;
+  can_answer: boolean;
+  server_time: string;
+  assigned_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  expired_at: string | null;
+  questions: MyQuestion[];
+}
+
+export interface SavedAnswer {
+  assignment_id: number;
+  question_id: number;
+  saved_at: string;
+  status: string;
+}
+
+export interface SubmitResult {
+  assignment_id: number;
+  status: string;
+  submitted_at: string;
+}

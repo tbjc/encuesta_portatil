@@ -1,4 +1,4 @@
-import { answerText, isSurveyFinished, percentage } from './format';
+import { answerText, assignmentStatusLabel, formatDuration, isSurveyFinished, percentage } from './format';
 import type { AnswerResult, QuestionResult } from './models';
 
 function question(overrides: Partial<QuestionResult> = {}): QuestionResult {
@@ -54,6 +54,24 @@ describe('percentage', () => {
     expect(percentage(1, 3)).toBe(33);
     expect(percentage(2, 3)).toBe(67);
     expect(percentage(0, 0)).toBe(0);
+  });
+});
+
+describe('formatDuration', () => {
+  it('shows minutes and seconds, and hours when needed', () => {
+    expect(formatDuration(0)).toBe('00:00');
+    expect(formatDuration(65_000)).toBe('01:05');
+    expect(formatDuration(3_661_000)).toBe('1:01:01');
+    expect(formatDuration(-500)).toBe('00:00');
+  });
+});
+
+describe('assignmentStatusLabel', () => {
+  it('translates the attempt states', () => {
+    expect(assignmentStatusLabel('pending')).toBe('Pendiente');
+    expect(assignmentStatusLabel('in_progress')).toBe('En progreso');
+    expect(assignmentStatusLabel('completed')).toBe('Completada');
+    expect(assignmentStatusLabel('expired')).toBe('Vencida');
   });
 });
 

@@ -5,7 +5,10 @@ import { AuthService } from './auth.service';
 import type { AuthUser, Role } from './models';
 
 export function homePath(user: AuthUser): string {
-  return isStaff(user) ? '/encuestas' : '/sin-acceso';
+  if (isStaff(user)) {
+    return '/encuestas';
+  }
+  return user.roles.includes('respondent') ? '/mis-encuestas' : '/sin-acceso';
 }
 
 export function isStaff(user: AuthUser): boolean {
@@ -48,7 +51,21 @@ export const staffGuard: CanActivateFn = () => {
     return router.createUrlTree(['/login']);
   }
   if (!isStaff(user)) {
-    return router.createUrlTree(['/sin-acceso']);
+    return router.createUrlTree([homePath(user)]);
+  }
+  return true;
+};
+
+export const respondentGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const user = auth.user();
+
+  if (!user) {
+    return router.createUrlTree(['/login']);
+  }
+  if (!user.roles.includes('respondent')) {
+    return router.createUrlTree([homePath(user)]);
   }
   return true;
 };
