@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 
 import { respondentGuard, sessionGuard, staffGuard } from './core/guards';
+import { AssignPage } from './pages/assign.page';
 import { AssignmentPage } from './pages/assignment.page';
 import { LoginPage } from './pages/login.page';
 import { MyAssignmentsPage } from './pages/my-assignments.page';
 import { NoAccessPage } from './pages/no-access.page';
 import { ResultsPage } from './pages/results.page';
+import { SurveyFormPage } from './pages/survey-form.page';
 import { SurveysPage } from './pages/surveys.page';
 
 export const routes: Routes = [
@@ -13,6 +15,21 @@ export const routes: Routes = [
   {
     path: 'encuestas',
     component: SurveysPage,
+    canActivate: [sessionGuard, staffGuard],
+  },
+  {
+    path: 'encuestas/nueva',
+    component: SurveyFormPage,
+    canActivate: [sessionGuard, staffGuard],
+  },
+  {
+    path: 'encuestas/:id/editar',
+    component: SurveyFormPage,
+    canActivate: [sessionGuard, staffGuard],
+  },
+  {
+    path: 'encuestas/:id/asignar',
+    component: AssignPage,
     canActivate: [sessionGuard, staffGuard],
   },
   {

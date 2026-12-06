@@ -1,0 +1,157 @@
+<section aria-labelledby="assign-title">
+  <p>
+    <a routerLink="/encuestas">← Volver a las encuestas</a>
+  </p>
+
+  @if (loading()) {
+    <p role="status">Cargando…</p>
+  } @else {
+    <header class="page-head">
+      <h1 id="assign-title" #heading tabindex="-1">
+        Asignar respondedores
+      </h1>
+      @if (survey(); as survey) {
+        <p>{{ survey.title }}</p>
+        <p>
+          <span class="badge" [attr.data-status]="survey.status">
+            {{ statusLabel(survey.status) }}
+          </span>
+        </p>
+        <dl class="meta">
+          <div>
+            <dt>Inicio (hora local)</dt>
+            <dd>{{ formatDate(survey.start_at) }}</dd>
+          </div>
+          <div>
+            <dt>Fin (hora local)</dt>
+            <dd>{{ formatDate(survey.end_at) }}</dd>
+          </div>
+        </dl>
+        <p>
+          <a [routerLink]="['/encuestas', survey.id, 'editar']">Editar encuesta</a>
+        </p>
+      }
+    </header>
+
+    @if (error()) {
+      <div class="notice notice-error" role="alert">
+        <p>{{ error() }}</p>
+      </div>
+    }
+    @if (notice()) {
+      <div class="notice" role="status">
+        <p>{{ notice() }}</p>
+      </div>
+    }
+
+    @if (!canAssign()) {
+      <div class="notice" role="status">
+        <p>
+          Solo se pueden asignar encuestas publicadas y con el plazo abierto.
+          Publique la encuesta o revise sus fechas.
+        </p>
+      </div>
+    } @else {
+      <section class="card" aria-labelledby="respondents-title">
+        <h2 id="respondents-title">Respondedores</h2>
+        <p class="muted">
+          Marque a quién desea asignar esta encuesta. Si alguien ya tiene un intento,
+          se creará uno nuevo desde cero y el anterior se conserva.
+        </p>
+
+        <div class="field">
+          <label for="respondent-filter">Buscar</label>
+          <input
+            id="respondent-filter"
+            name="respondentFilter"
+            type="search"
+            aria-describedby="respondent-filter-hint"
+            [ngModel]="filter()"
+            (ngModelChange)="filter.set($event)"
+          />
+          <p class="hint" id="respondent-filter-hint">
+            Por nombre visible o usuario.
+          </p>
+        </div>
+
+        @if (filteredRespondents().length === 0) {
+          <p role="status">No hay respondedores que coincidan.</p>
+        } @else {
+          <div class="options" role="group" aria-labelledby="respondents-title">
+            @for (person of filteredRespondents(); track person.id) {
+              <label class="option">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(person.id)"
+                  (change)="toggle(person.id, $any($event.target).checked)"
+                />
+                <span>
+                  {{ person.display_name }}
+                  <span class="muted">({{ person.username }})</span>
+                </span>
+              </label>
+            }
+          </div>
+        }
+
+        <div class="actions">
+          <button
+            class="button"
+            type="button"
+            (click)="create()"
+            [disabled]="busy() || selectedCount() === 0"
+          >
+            {{ busy() ? 'Asignando…' : 'Asignar seleccionados (' + selectedCount() + ')' }}
+          </button>
+          <span class="muted" aria-live="polite">
+            {{ selectedCount() }} seleccionado(s).
+          </span>
+        </div>
+      </section>
+    }
+
+    <section aria-labelledby="existing-title">
+      <h2 id="existing-title">Asignaciones de esta encuesta</h2>
+      @if (assignments().length === 0) {
+        <p class="muted">Todavía no hay asignaciones.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption>Intentos creados para {{ survey()?.title }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Respondedor</th>
+                <th scope="col">Intento</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Asignado por</th>
+                <th scope="col">Asignado (hora local)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (assignment of assignments(); track assignment.id) {
+                <tr>
+                  <th scope="row">
+                    {{ assignment.respondent.display_name }}
+                    <span class="muted">({{ assignment.respondent.username }})</span>
+                  </th>
+                  <td>{{ assignment.attempt_number }}</td>
+                  <td>
+                    <span class="badge" [attr.data-status]="assignment.effective_status">
+                      {{ assignmentStatusLabel(assignment.effective_status) }}
+                    </span>
+                  </td>
+                  <td>{{ assignment.assigned_by.display_name }}</td>
+                  <td>{{ formatDate(assignment.assigned_at) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">
+          El registrador solo administra las asignaciones que ha creado. El
+          administrador ve todas.
+        </p>
+      }
+    </section>
+  }
+</section>

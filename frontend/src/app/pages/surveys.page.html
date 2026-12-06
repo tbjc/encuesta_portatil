@@ -4,6 +4,9 @@
     <p class="muted">
       Solo se muestran las encuestas a las que tiene acceso su cuenta.
     </p>
+    <p>
+      <a class="button" routerLink="/encuestas/nueva">Crear encuesta</a>
+    </p>
   </header>
 
   @if (loading()) {
@@ -55,16 +58,28 @@
             }
           </dl>
 
-          @if (isFinished(survey)) {
-            <a
-              class="button"
-              [routerLink]="['/encuestas', survey.id, 'resultados']"
-            >
-              Ver resultados
-            </a>
-          } @else {
-            <p class="muted">Los resultados estarán disponibles al finalizar.</p>
-          }
+          <div class="actions">
+            @if (isEditable(survey)) {
+              <a class="button secondary" [routerLink]="['/encuestas', survey.id, 'editar']">
+                Editar
+              </a>
+            }
+            @if (isAssignable(survey)) {
+              <a class="button secondary" [routerLink]="['/encuestas', survey.id, 'asignar']">
+                Asignar
+              </a>
+            }
+            @if (isFinished(survey)) {
+              <a
+                class="button"
+                [routerLink]="['/encuestas', survey.id, 'resultados']"
+              >
+                Ver resultados
+              </a>
+            } @else {
+              <span class="muted">Los resultados estarán disponibles al finalizar.</span>
+            }
+          </div>
         </li>
       }
     </ul>

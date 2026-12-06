@@ -150,6 +150,7 @@ label {
 }
 
 input:not([type="checkbox"]):not([type="radio"]),
+select,
 textarea {
   padding: 0.5rem;
   color: inherit;
@@ -383,6 +384,17 @@ fieldset.card {
   align-items: flex-start;
   padding: 0.2rem 0;
   font-weight: 400;
+}
+
+.option-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.option-row input[type="text"] {
+  flex: 1 1 14rem;
 }
 
 .option input {

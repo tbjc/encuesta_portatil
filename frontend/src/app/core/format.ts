@@ -64,6 +64,44 @@ export function formatDate(value: string | null | undefined): string {
   }).format(date);
 }
 
+/// Convierte un instante ISO a un valor aceptado por `input[type=datetime-local]`.
+export function toDateTimeLocal(value: string | null | undefined): string {
+  if (!value) {
+    return '';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 16);
+}
+
+/// Interpreta `datetime-local` como hora local y devuelve el instante ISO en UTC.
+export function fromDateTimeLocal(value: string): string | null {
+  if (!value) {
+    return null;
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+export function isSurveyEditable(
+  status: string,
+  endAt: string,
+  now: number = Date.now(),
+): boolean {
+  return status !== 'closed' && Date.parse(endAt) > now;
+}
+
+export function isSurveyAssignable(
+  status: string,
+  endAt: string,
+  now: number = Date.now(),
+): boolean {
+  return status === 'published' && Date.parse(endAt) > now;
+}
+
 export function percentage(count: number, total: number): number {
   return total === 0 ? 0 : Math.round((count / total) * 100);
 }

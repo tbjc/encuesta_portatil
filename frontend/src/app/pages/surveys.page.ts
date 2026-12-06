@@ -10,7 +10,13 @@ import {
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiError, apiPage } from '../core/api';
-import { formatDate, isSurveyFinished, statusLabel } from '../core/format';
+import {
+  formatDate,
+  isSurveyAssignable,
+  isSurveyEditable,
+  isSurveyFinished,
+  statusLabel,
+} from '../core/format';
 import type { SurveySummary } from '../core/models';
 
 @Component({
@@ -43,6 +49,14 @@ export class SurveysPage implements OnInit {
 
   isFinished(survey: SurveySummary): boolean {
     return isSurveyFinished(survey.status, survey.end_at);
+  }
+
+  isEditable(survey: SurveySummary): boolean {
+    return isSurveyEditable(survey.status, survey.end_at);
+  }
+
+  isAssignable(survey: SurveySummary): boolean {
+    return isSurveyAssignable(survey.status, survey.end_at);
   }
 
   async load(): Promise<void> {

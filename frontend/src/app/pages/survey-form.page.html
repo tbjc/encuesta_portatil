@@ -1,0 +1,313 @@
+<section aria-labelledby="survey-form-title">
+  <p>
+    <a routerLink="/encuestas">← Volver a las encuestas</a>
+  </p>
+
+  <header class="page-head">
+    <h1 id="survey-form-title" #heading tabindex="-1">
+      {{ isEdit ? 'Editar encuesta' : 'Nueva encuesta' }}
+    </h1>
+    <p class="muted">
+      Las fechas se interpretan en la hora local de este equipo y se guardan en UTC.
+      Al editar una encuesta publicada, los cambios quedan en un borrador hasta que
+      los publique.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Cargando encuesta…</p>
+  } @else {
+    @if (error()) {
+      <div class="notice notice-error" role="alert">
+        <p>{{ error() }}</p>
+      </div>
+    }
+    @if (notice()) {
+      <div class="notice" role="status">
+        <p>{{ notice() }}</p>
+      </div>
+    }
+
+    @if (detail(); as detail) {
+      <div class="card">
+        <div class="card-head">
+          <h2>Estado</h2>
+          <span class="badge" [attr.data-status]="detail.status">
+            {{ statusLabel(detail.status) }}
+          </span>
+        </div>
+        <dl class="meta">
+          <div>
+            <dt>Versión vigente</dt>
+            <dd>{{ detail.current_version?.version_number ?? 'Sin publicar' }}</dd>
+          </div>
+          <div>
+            <dt>Borrador</dt>
+            <dd>{{ detail.draft_version ? 'Sí, cambios sin publicar' : 'No' }}</dd>
+          </div>
+          <div>
+            <dt>Publicada (hora local)</dt>
+            <dd>{{ formatDate(detail.published_at) }}</dd>
+          </div>
+          <div>
+            <dt>Cerrada (hora local)</dt>
+            <dd>{{ formatDate(detail.closed_at) }}</dd>
+          </div>
+        </dl>
+
+        <div class="actions">
+          @if (canPublish()) {
+            @if (confirmingPublish()) {
+              <button
+                class="button"
+                type="button"
+                (click)="publish()"
+                [disabled]="busyAction() !== null"
+              >
+                {{ busyAction() === 'publish' ? 'Publicando…' : 'Confirmar publicación' }}
+              </button>
+              <button
+                class="button secondary"
+                type="button"
+                (click)="confirmingPublish.set(false)"
+                [disabled]="busyAction() !== null"
+              >
+                Cancelar
+              </button>
+            } @else {
+              <button class="button" type="button" (click)="confirmingPublish.set(true)">
+                Publicar borrador
+              </button>
+            }
+          }
+          @if (canClose()) {
+            @if (confirmingClose()) {
+              <button
+                class="button"
+                type="button"
+                (click)="close()"
+                [disabled]="busyAction() !== null"
+              >
+                {{ busyAction() === 'close' ? 'Cerrando…' : 'Confirmar cierre' }}
+              </button>
+              <button
+                class="button secondary"
+                type="button"
+                (click)="confirmingClose.set(false)"
+                [disabled]="busyAction() !== null"
+              >
+                Cancelar
+              </button>
+            } @else {
+              <button class="button secondary" type="button" (click)="confirmingClose.set(true)">
+                Cerrar encuesta
+              </button>
+            }
+          }
+          @if (canAssign()) {
+            <a class="button secondary" [routerLink]="['/encuestas', detail.id, 'asignar']">
+              Asignar respondedores
+            </a>
+          }
+          @if (canSeeResults()) {
+            <a class="button secondary" [routerLink]="['/encuestas', detail.id, 'resultados']">
+              Ver resultados
+            </a>
+          }
+        </div>
+        <p class="hint">
+          Publicar crea una versión inmutable que ya puede asignarse. Cerrar impide
+          nuevas respuestas y cambios, y conserva lo ya guardado.
+        </p>
+      </div>
+    }
+
+    <form novalidate (ngSubmit)="save()">
+      <fieldset class="card">
+        <legend>Datos de la encuesta</legend>
+
+        <div class="field">
+          <label for="survey-title">Título</label>
+          <input
+            id="survey-title"
+            name="surveyTitle"
+            type="text"
+            maxlength="200"
+            required
+            [(ngModel)]="title"
+            [disabled]="!canEdit()"
+          />
+        </div>
+
+        <div class="field">
+          <label for="survey-description">Descripción (opcional)</label>
+          <textarea
+            id="survey-description"
+            name="surveyDescription"
+            rows="3"
+            aria-describedby="survey-description-hint"
+            [(ngModel)]="description"
+            [disabled]="!canEdit()"
+          ></textarea>
+          <p class="hint" id="survey-description-hint">
+            Texto introductorio que verán los respondedores.
+          </p>
+        </div>
+
+        <div class="field">
+          <label for="survey-start">Inicio (hora local)</label>
+          <input
+            id="survey-start"
+            name="surveyStart"
+            type="datetime-local"
+            required
+            [(ngModel)]="startAt"
+            [disabled]="!canEdit()"
+          />
+        </div>
+
+        <div class="field">
+          <label for="survey-end">Fin (hora local)</label>
+          <input
+            id="survey-end"
+            name="surveyEnd"
+            type="datetime-local"
+            required
+            aria-describedby="survey-end-hint"
+            [(ngModel)]="endAt"
+            [disabled]="!canEdit()"
+          />
+          <p class="hint" id="survey-end-hint">
+            Debe ser posterior al inicio. Al llegar esta hora el servidor deja de
+            aceptar respuestas.
+          </p>
+        </div>
+      </fieldset>
+
+      <h2>Preguntas</h2>
+      <p class="muted">
+        {{ questions.length }} pregunta(s). El orden de esta lista es el orden que
+        verán los respondedores.
+      </p>
+
+      @for (question of questions; track $index; let qi = $index) {
+        <fieldset class="card question">
+          <legend>Pregunta {{ qi + 1 }}</legend>
+
+          <div class="field">
+            <label [attr.for]="'q-' + qi + '-kind'">Tipo</label>
+            <select
+              [id]="'q-' + qi + '-kind'"
+              [name]="'q' + qi + 'Kind'"
+              [ngModel]="question.kind"
+              (ngModelChange)="onKindChange(question, $event)"
+              [disabled]="!canEdit()"
+            >
+              @for (kind of kinds; track kind.value) {
+                <option [value]="kind.value">{{ kind.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label [attr.for]="'q-' + qi + '-prompt'">Texto de la pregunta</label>
+            <input
+              [id]="'q-' + qi + '-prompt'"
+              [name]="'q' + qi + 'Prompt'"
+              type="text"
+              required
+              [(ngModel)]="question.prompt"
+              [disabled]="!canEdit()"
+            />
+          </div>
+
+          <div class="field">
+            <label [attr.for]="'q-' + qi + '-help'">Ayuda (opcional)</label>
+            <input
+              [id]="'q-' + qi + '-help'"
+              [name]="'q' + qi + 'Help'"
+              type="text"
+              [(ngModel)]="question.help_text"
+              [disabled]="!canEdit()"
+            />
+          </div>
+
+          <div class="field">
+            <label class="option">
+              <input
+                type="checkbox"
+                [name]="'q' + qi + 'Required'"
+                [(ngModel)]="question.is_required"
+                [disabled]="!canEdit()"
+              />
+              Respuesta obligatoria
+            </label>
+          </div>
+
+          @if (isChoice(question)) {
+            <fieldset class="options">
+              <legend>Opciones</legend>
+              @for (option of question.options; track $index; let oi = $index) {
+                <div class="option-row">
+                  <label [attr.for]="'q-' + qi + '-opt-' + oi">
+                    Opción {{ oi + 1 }}
+                  </label>
+                  <input
+                    [id]="'q-' + qi + '-opt-' + oi"
+                    [name]="'q' + qi + 'Opt' + oi"
+                    type="text"
+                    [(ngModel)]="question.options[oi]"
+                    [disabled]="!canEdit()"
+                  />
+                  @if (canEdit()) {
+                    <button
+                      class="link-button"
+                      type="button"
+                      (click)="removeOption(question, oi)"
+                      [attr.aria-label]="'Quitar opción ' + (oi + 1) + ' de la pregunta ' + (qi + 1)"
+                    >
+                      Quitar
+                    </button>
+                  }
+                </div>
+              }
+            </fieldset>
+            @if (canEdit()) {
+              <button class="button secondary" type="button" (click)="addOption(question)">
+                Agregar opción
+              </button>
+            }
+          }
+
+          @if (canEdit()) {
+            <div class="actions">
+              <button
+                class="link-button"
+                type="button"
+                (click)="removeQuestion(qi)"
+                [attr.aria-label]="'Quitar pregunta ' + (qi + 1)"
+              >
+                Quitar pregunta
+              </button>
+            </div>
+          }
+        </fieldset>
+      }
+
+      @if (canEdit()) {
+        <div class="actions">
+          <button class="button secondary" type="button" (click)="addQuestion()">
+            Agregar pregunta
+          </button>
+          <button class="button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar borrador' }}
+          </button>
+        </div>
+        <p class="hint">
+          Guardar no publica: los cambios quedan como borrador hasta que pulse
+          «Publicar borrador».
+        </p>
+      }
+    </form>
+  }
+</section>

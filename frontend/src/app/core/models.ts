@@ -172,3 +172,91 @@ export interface SubmitResult {
   status: string;
   submitted_at: string;
 }
+
+export interface SurveyOptionDetail {
+  id: number;
+  position: number;
+  label: string;
+}
+
+export interface SurveyQuestionDetail {
+  id: number;
+  position: number;
+  kind: string;
+  prompt: string;
+  help_text: string | null;
+  is_required: boolean;
+  options: SurveyOptionDetail[];
+}
+
+export interface SurveyVersionDetail {
+  id: number;
+  version_number: number;
+  status: string;
+  title: string;
+  description: string | null;
+  published_at: string | null;
+  created_at: string;
+  questions: SurveyQuestionDetail[];
+}
+
+export interface SurveyDetail {
+  id: number;
+  title: string;
+  description: string | null;
+  status: string;
+  start_at: string;
+  end_at: string;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+  closed_at: string | null;
+  created_by: PersonRef;
+  current_version: SurveyVersionDetail | null;
+  draft_version: SurveyVersionDetail | null;
+}
+
+export interface SurveyInput {
+  title: string;
+  description: string | null;
+  start_at: string;
+  end_at: string;
+  questions: SurveyQuestionInput[];
+}
+
+export interface SurveyQuestionInput {
+  kind: string;
+  prompt: string;
+  help_text: string | null;
+  is_required: boolean;
+  options: { label: string }[];
+}
+
+export interface AssignmentDto {
+  id: number;
+  survey: {
+    id: number;
+    title: string;
+    status: string;
+    start_at: string;
+    end_at: string;
+  };
+  survey_version_id: number;
+  version_number: number;
+  respondent: PersonRef;
+  assigned_by: PersonRef;
+  attempt_number: number;
+  status: string;
+  effective_status: string;
+  assigned_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  expired_at: string | null;
+}
+
+export interface CreatedRespondent {
+  id: number;
+  username: string;
+  display_name: string;
+  must_change_password: boolean;
+}
